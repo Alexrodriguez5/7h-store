@@ -6,8 +6,9 @@ import { Reveal } from "./Motion";
 /**
  * Sistema de secciones de la portada (7H).
  *
- * Tres tonos que se alternan con intención, siempre a todo el ancho y con fondo SÓLIDO
- * (ninguna tarjeta cruza de una sección a otra):
+ * Cada sección es una HOJA a todo el ancho, de fondo sólido y esquinas superiores redondeadas, que se apoya
+ * sobre la anterior (clase `.sheet`): da profundidad sin que ninguna tarjeta cruce de una sección a otra.
+ * Tres tonos que se alternan con intención:
  * - ink:   negro #0A0A0A con la misma luz cálida del hero (campañas y momentos de marca).
  * - ivory: marfil #F5F1E8 (producto y lectura).
  * - sand:  marfil profundo #E9E3D3 (información y servicio).
@@ -17,15 +18,16 @@ import { Reveal } from "./Motion";
 export type Tone = "ink" | "ivory" | "sand";
 
 const TONE: Record<Tone, string> = {
-  ink: "section-ink text-ivory",
-  ivory: "bg-ivory text-ink",
-  sand: "bg-ivory-200 text-ink",
+  ink: "section-ink sheet-ink text-ivory",
+  ivory: "bg-ivory sheet-ivory text-ink",
+  sand: "bg-ivory-200 sheet-sand text-ink",
 };
 
 export function Section({ tone, children, className = "", id, label }: { tone: Tone; children: ReactNode; className?: string; id?: string; label?: string }) {
   return (
-    <section id={id} aria-label={label} className={`relative isolate overflow-hidden ${TONE[tone]} ${className}`}>
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:py-24 lg:px-8 lg:py-28">{children}</div>
+    <section id={id} aria-label={label} className={`sheet relative isolate overflow-hidden ${TONE[tone]} ${className}`}>
+      {/* El relleno inferior incluye el radio de la hoja siguiente, que se apoya encima. */}
+      <div className="mx-auto max-w-7xl px-5 pb-[calc(5rem+28px)] pt-20 sm:pb-[calc(6rem+28px)] sm:pt-24 lg:px-8 lg:pb-[calc(7rem+44px)] lg:pt-28">{children}</div>
     </section>
   );
 }

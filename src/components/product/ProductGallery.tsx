@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Tilt } from "@/components/home/Motion";
 
 /**
@@ -30,14 +30,14 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
         </div>
       )}
       <Tilt className="order-1 rounded-[32px] sm:order-2" max={4}>
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-gradient-to-b from-white to-ivory-200 shadow-lift ring-1 ring-ink/[.06]">
+        <div className="object-frame relative aspect-[4/5] overflow-hidden rounded-[32px] bg-gradient-to-b from-white to-ivory-200 ring-1 ring-ink/[.06]">
           {images[active] && (
             <Image key={images[active]} src={images[active]} alt={name} fill priority={active === 0} sizes="(min-width:1024px) 46vw, 100vw" className="animate-[fade-up_.45s_cubic-bezier(.22,1,.36,1)_both] object-cover" />
           )}
-          {many && (
-            <span className="glass absolute bottom-4 right-4 rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums text-ink">{active + 1} / {images.length}</span>
-          )}
         </div>
+        {many && (
+          <span style={{ "--z": "34px" } as CSSProperties} className="depth-layer float-chip pointer-events-none absolute bottom-4 right-4 rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums text-ink">{active + 1} / {images.length}</span>
+        )}
       </Tilt>
     </div>
   );
