@@ -187,7 +187,7 @@ export function AuraWidget() {
           aria-modal="true"
           aria-labelledby="aura-title"
           aria-describedby="aura-subtitle"
-          className="aura-panel outline-none fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-[28px] border border-gold/25 bg-[#111110] text-ivory shadow-[0_-20px_60px_-20px_rgb(0_0_0_/_.7)] sm:inset-x-auto sm:bottom-24 sm:right-5 sm:h-[640px] sm:max-h-[calc(100dvh-8rem)] sm:w-[400px] sm:rounded-[28px]"
+          className="aura-panel outline-none fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-[28px] aura-surface text-ivory sm:inset-x-auto sm:bottom-24 sm:right-5 sm:h-[640px] sm:max-h-[calc(100dvh-8rem)] sm:w-[400px] sm:rounded-[28px]"
         >
           <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
             <AuraOrb energy={energy} className="size-10" fps={30} />
