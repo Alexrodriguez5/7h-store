@@ -19,15 +19,15 @@ type NativeButtonProps = BaseProps & {
 type Props = LinkButtonProps | NativeButtonProps;
 
 const styles = {
-  primary: "bg-ink text-ivory shadow-soft hover:bg-ink-soft hover:shadow-lift",
+  primary: "btn-relief-ink bg-ink text-ivory hover:-translate-y-px",
   secondary: "border border-ink/25 bg-transparent text-ink hover:border-gold hover:bg-ink/[.03]",
-  gold: "btn-shine bg-gold text-ink shadow-soft hover:bg-gold-light hover:shadow-lift",
+  gold: "btn-shine btn-relief-gold bg-gold text-ink hover:-translate-y-px",
 };
 
 export function Button(props: Props) {
   const { variant = "primary", loading = false, className = "" } = props;
 
-  const cls = `inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition-all duration-200 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:active:scale-100 ${styles[variant]} ${className}`;
+  const cls = `inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition-all duration-200 active:translate-y-px active:scale-[.985] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:active:scale-100 ${styles[variant]} ${className}`;
 
   if ("href" in props && props.href) {
     // Se separan las props propias del botón para no pasarlas como atributos del <a>.

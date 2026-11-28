@@ -33,7 +33,7 @@ body { margin:0; background:var(--color-ivory); color:var(--color-ink); font-fam
 .iso-grid { background-image:linear-gradient(30deg, rgb(201 164 76 / .07) 1px, transparent 1px), linear-gradient(150deg, rgb(201 164 76 / .07) 1px, transparent 1px); background-size:44px 25.4px; }
 
 /* ── Home editorial: revelado al desplazarse, hero animado y franja en movimiento ── */
-.reveal { opacity:0; transform:translateY(28px); transition:opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1); }
+.reveal { opacity:0; transform:perspective(1200px) translate3d(0,26px,-70px) rotateX(5deg); transform-origin:50% 100%; transition:opacity .6s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
 .reveal.is-visible { opacity:1; transform:none; }
 @keyframes hero-zoom { from { transform:scale(1.12); } to { transform:scale(1); } }
 .hero-zoom { animation:hero-zoom 2.4s cubic-bezier(.22,1,.36,1) both; }
@@ -46,15 +46,21 @@ body { margin:0; background:var(--color-ivory); color:var(--color-ink); font-fam
 @media (max-width: 639px) { .marquee { animation-duration:48s; } .hero-zoom { animation-duration:1.4s; } }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity:1; transform:none; } .marquee { animation:none; } }
 
-/* Inclinación 3D con brillo dorado (componente Tilt) */
-.tilt { position:relative; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.22,1,.36,1); will-change:transform; }
-.tilt::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .4s; background:radial-gradient(420px circle at var(--shine-x,50%) var(--shine-y,50%), rgb(216 184 102 / .22), transparent 45%); }
-.tilt:hover::after { opacity:1; }
+/* Inclinación 3D (componente Tilt): el objeto gira hacia el cursor, sus capas flotan a distinta altura,
+   un brillo cálido sigue al puntero y la sombra se desplaza al lado contrario. Solo transform y opacity. */
+.tilt { position:relative; transform-style:preserve-3d; transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .6s cubic-bezier(.22,1,.36,1); }
+.tilt.is-tilting { transition:transform .12s linear; will-change:transform; }
+.tilt::before { content:""; position:absolute; inset:6% 8% -2%; border-radius:inherit; pointer-events:none; background:rgb(10 10 10 / .38); filter:blur(22px); opacity:0; transform:translate3d(calc(var(--ry,0deg) / 1deg * -2.2px), calc(var(--rx,0deg) / 1deg * 2.2px + 14px), -40px); transition:opacity .5s; }
+.tilt::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .4s; transform:translateZ(1px); background:radial-gradient(380px circle at var(--shine-x,50%) var(--shine-y,50%), rgb(255 248 230 / .26), rgb(216 184 102 / .10) 38%, transparent 62%); }
+.tilt.is-tilting::before { opacity:1; }
+.tilt.is-tilting::after { opacity:1; }
+/* Capa que flota sobre el objeto inclinado: --z es su altura en px. */
+.depth-layer { transform:translateZ(var(--z,24px)); }
 /* Botones dorados con destello al pasar el cursor */
 .btn-shine { position:relative; overflow:hidden; }
 .btn-shine::before { content:""; position:absolute; inset:0; transform:translateX(-120%) skewX(-20deg); background:linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent); transition:transform .8s ease; }
 .btn-shine:hover::before { transform:translateX(120%) skewX(-20deg); }
-@media (prefers-reduced-motion: reduce) { .tilt { transform:none!important; } .btn-shine::before { display:none; } }
+@media (prefers-reduced-motion: reduce) { .tilt { transform:none!important; } .tilt::before, .tilt::after { display:none; } .depth-layer { transform:none; } .btn-shine::before { display:none; } }
 
 /* Indicador de desplazamiento del hero y revelado de fotos editoriales */
 @keyframes scroll-cue { 0% { transform:scaleY(0); transform-origin:top; } 45% { transform:scaleY(1); transform-origin:top; } 55% { transform:scaleY(1); transform-origin:bottom; } 100% { transform:scaleY(0); transform-origin:bottom; } }
@@ -135,7 +141,7 @@ body { margin:0; background:var(--color-ivory); color:var(--color-ink); font-fam
 .surface {
   background: #fffdf8;
   border: 1px solid rgb(10 10 10 / .07);
-  box-shadow: 0 1px 2px rgb(10 10 10 / .04), 0 18px 40px -28px rgb(10 10 10 / .28);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 2px rgb(10 10 10 / .04), 0 18px 40px -28px rgb(10 10 10 / .28);
 }
 .surface-hover { transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .3s; }
 .surface-hover:hover { transform: translateY(-2px); border-color: rgb(201 164 76 / .5); box-shadow: 0 2px 4px rgb(10 10 10 / .05), 0 24px 48px -28px rgb(10 10 10 / .36); }
@@ -185,3 +191,69 @@ body { margin:0; background:var(--color-ivory); color:var(--color-ink); font-fam
 /* Campo con dato no válido (lo marca la validación de formularios): borde de error sin cambiar el diseño del campo. */
 input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] { border-color: color-mix(in srgb, var(--color-error) 70%, transparent) !important; }
 input[aria-invalid="true"]:focus, textarea[aria-invalid="true"]:focus, select[aria-invalid="true"]:focus { --tw-ring-color: color-mix(in srgb, var(--color-error) 18%, transparent); }
+
+/* ═════════════ 7H · Profundidad (17-11-2026) ═════════════
+   Lenguaje espacial inspirado en Apple, con la paleta de 7H y sin WebGL adicional:
+   - Hojas: cada sección es una hoja con esquinas redondeadas que se apoya sobre la anterior.
+   - Luz: una fuente arriba; los objetos tienen brillo en el borde superior y sombra debajo.
+   - Material de vidrio: solo en barras y paneles que flotan sobre contenido (nunca vidrio sobre vidrio).
+   - Movimiento: ligado al scroll o al cursor, solo transform y opacity; nada con movimiento reducido. */
+
+/* Hojas apiladas */
+.sheet { margin-top:calc(var(--sheet-r) * -1); border-top-left-radius:var(--sheet-r); border-top-right-radius:var(--sheet-r); --sheet-r:28px; }
+@media (min-width:1024px) { .sheet { --sheet-r:44px; } }
+.sheet-ivory, .sheet-sand { box-shadow:inset 0 1px 0 rgb(255 255 255 / .75), 0 -22px 44px -30px rgb(10 10 10 / .32); }
+.sheet-ink { box-shadow:inset 0 1px 0 rgb(216 184 102 / .30), 0 -26px 50px -30px rgb(10 10 10 / .55); }
+
+/* Botones con relieve: brillo arriba, borde inferior más oscuro y sombra que se comprime al presionar. */
+.btn-relief-gold { background-image:linear-gradient(180deg, var(--color-gold-light), var(--color-gold)); box-shadow:inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(125 95 26 / .45), 0 1px 2px rgb(10 10 10 / .18), 0 10px 22px -12px rgb(201 164 76 / .75); }
+.btn-relief-gold:hover { box-shadow:inset 0 1px 0 rgb(255 255 255 / .7), inset 0 -1px 0 rgb(125 95 26 / .45), 0 2px 4px rgb(10 10 10 / .18), 0 16px 30px -14px rgb(201 164 76 / .85); }
+.btn-relief-ink { background-image:linear-gradient(180deg, var(--color-ink-soft), var(--color-ink)); box-shadow:inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -1px 0 rgb(0 0 0 / .6), 0 1px 2px rgb(10 10 10 / .2), 0 12px 24px -14px rgb(10 10 10 / .55); }
+.btn-relief-ink:hover { box-shadow:inset 0 1px 0 rgb(216 184 102 / .45), inset 0 -1px 0 rgb(0 0 0 / .6), 0 2px 4px rgb(10 10 10 / .2), 0 18px 32px -16px rgb(10 10 10 / .6); }
+.btn-relief-gold:active, .btn-relief-ink:active { box-shadow:inset 0 2px 4px rgb(10 10 10 / .28); }
+
+/* Marco de producto: luz desde arriba y borde fino, para que la foto se lea como un objeto y no como un recorte. */
+.object-frame { box-shadow:inset 0 1px 0 rgb(255 255 255 / .6), 0 1px 2px rgb(10 10 10 / .05), 0 22px 38px -26px rgb(10 10 10 / .38); }
+
+/* Esfera del hero: apoyo de luz en el "suelo" y alejamiento al bajar. */
+.orb-stage { position:relative; }
+.orb-stage::after { content:""; position:absolute; left:20%; right:20%; bottom:3%; height:9%; border-radius:50%; pointer-events:none; background:radial-gradient(closest-side, rgb(201 164 76 / .42), transparent); filter:blur(16px); }
+
+/* Chip sólido que flota sobre la foto (reemplaza al vidrio en tarjetas: menos desenfoques por pantalla). */
+.float-chip { background:rgb(255 253 248 / .96); box-shadow:inset 0 1px 0 rgb(255 255 255 / .9), 0 10px 24px -12px rgb(10 10 10 / .45); }
+
+/* Movimiento ligado al scroll (sin JavaScript). Donde no existe animation-timeline, todo queda quieto y visible. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Foto que se desliza dentro de su marco: da sensación de ventana con fondo lejano. */
+    .depth-drift { animation:depth-drift linear both; animation-timeline:view(); animation-range:entry 0% exit 100%; }
+    @keyframes depth-drift { from { transform:translate3d(0,-5%,0) scale(1.12); } to { transform:translate3d(0,5%,0) scale(1.12); } }
+    /* La esfera se aleja y el texto del hero sube más rápido: dos planos a distinta distancia. */
+    .orb-stage { animation:orb-away linear both; animation-timeline:scroll(root); animation-range:0 85vh; }
+    @keyframes orb-away { to { transform:translate3d(0,14%,0) scale(.86); opacity:.55; } }
+    .hero-front { animation:hero-front linear both; animation-timeline:scroll(root); animation-range:0 85vh; }
+    @keyframes hero-front { to { transform:translate3d(0,-7%,0); } }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgb(255 255 255 / .96); }
+  .glass-dark { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgb(18 17 15 / .97); }
+}
+
+/* Encabezado: vidrio oscuro sobre el contenido que se desplaza por debajo. Luz fina dorada en el borde
+   inferior y una sombra corta que lo separa de la página. Sin vidrio dentro (el buscador es un trazo). */
+.header-glass {
+  background: linear-gradient(180deg, rgb(14 13 11 / .86), rgb(10 10 10 / .78));
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid rgb(255 255 255 / .06);
+  box-shadow: inset 0 -1px 0 rgb(216 184 102 / .16), 0 12px 28px -22px rgb(0 0 0 / .9);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .header-glass { background: #0a0a0a; } }
+@media (prefers-reduced-transparency: reduce) { .header-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: #0a0a0a; } }
+/* Panel de AURA: superficie sólida (el chat necesita contraste pleno) con luz dorada arriba y dos sombras
+   que lo despegan de la página, como una ventana que flota delante. */
+.aura-surface {
+  background: radial-gradient(120% 60% at 50% 0%, #1b1913, #111110 55%);
+  border: 1px solid rgb(201 164 76 / .25);
+  box-shadow: inset 0 1px 0 rgb(216 184 102 / .28), 0 2px 6px rgb(0 0 0 / .25), 0 40px 90px -30px rgb(0 0 0 / .75);
+}

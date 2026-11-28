@@ -172,9 +172,9 @@ export function AuraWidget() {
         aria-expanded={open}
         aria-controls="aura-panel"
         aria-label={open ? "Cerrar AURA" : "Abrir AURA, asesora de 7H STORE"}
-        className={`group fixed bottom-4 right-4 z-40 grid size-16 place-items-center rounded-full bg-ink shadow-[0_10px_30px_-8px_rgb(201_164_76_/_.55)] ring-1 ring-gold/40 transition-transform duration-300 hover:scale-105 focus-visible:outline-gold sm:bottom-5 sm:right-5 ${open ? "max-sm:hidden" : ""}`}
+        className={`group fixed bottom-4 right-4 z-40 grid size-14 place-items-center rounded-full bg-ink sm:size-16 shadow-[0_10px_30px_-8px_rgb(201_164_76_/_.55)] ring-1 ring-gold/40 transition-transform duration-300 hover:scale-105 focus-visible:outline-gold sm:bottom-5 sm:right-5 ${open ? "max-sm:hidden" : ""}`}
       >
-        <AuraOrb energy={energy} className="size-12" fps={20} />
+        <AuraOrb energy={energy} className="size-10 sm:size-12" fps={20} />
         <span className="pointer-events-none absolute right-[calc(100%+10px)] whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-gold-light opacity-0 ring-1 ring-gold/30 transition-opacity group-hover:opacity-100 max-sm:hidden">Pregúntale a AURA</span>
       </button>
 
@@ -187,7 +187,7 @@ export function AuraWidget() {
           aria-modal="true"
           aria-labelledby="aura-title"
           aria-describedby="aura-subtitle"
-          className="aura-panel outline-none fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-[28px] border border-gold/25 bg-[#111110] text-ivory shadow-[0_-20px_60px_-20px_rgb(0_0_0_/_.7)] sm:inset-x-auto sm:bottom-24 sm:right-5 sm:h-[640px] sm:max-h-[calc(100dvh-8rem)] sm:w-[400px] sm:rounded-[28px]"
+          className="aura-panel outline-none fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-[28px] aura-surface text-ivory sm:inset-x-auto sm:bottom-24 sm:right-5 sm:h-[640px] sm:max-h-[calc(100dvh-8rem)] sm:w-[400px] sm:rounded-[28px]"
         >
           <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
             <AuraOrb energy={energy} className="size-10" fps={30} />

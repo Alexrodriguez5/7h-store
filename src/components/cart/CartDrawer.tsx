@@ -74,7 +74,7 @@ export function CartDrawer() {
               <Link
                 href="/catalogo"
                 onClick={() => setOpen(false)}
-                className="mt-5 inline-flex min-h-11 items-center rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-gold hover:text-ink"
+                className="btn-relief-ink mt-5 inline-flex min-h-11 items-center rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-ivory transition-transform hover:-translate-y-px"
               >
                 Ver catálogo
               </Link>
@@ -83,7 +83,7 @@ export function CartDrawer() {
             items.map((i) => (
               <li key={i.key} className="py-5">
                 <div className="flex gap-4">
-                  <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-ivory-200">
+                  <div className="object-frame relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-ivory-200">
                     {i.image && (
                       <Image src={i.image} alt="" fill sizes="80px" className="object-cover" />
                     )}
@@ -102,20 +102,20 @@ export function CartDrawer() {
                     {i.size && <p className="mt-1 text-xs text-ink-soft">Talla {i.size}</p>}
                     <p className="mt-1 text-sm font-semibold">{formatCOP(i.priceCOP)}</p>
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-                      <div className="flex items-center rounded-full border border-ink/15 bg-white/50">
+                      <div className="float-chip flex items-center rounded-full border border-ink/10">
                         <button
                           type="button"
                           onClick={() => setQuantity(i.key, i.quantity - 1)}
-                          className="grid size-8 place-items-center rounded-full transition-colors hover:bg-ink/5"
+                          className="grid size-11 place-items-center rounded-full transition-colors hover:bg-ink/5 active:scale-95"
                           aria-label="Disminuir cantidad"
                         >
                           <MinusIcon width={14} height={14} />
                         </button>
-                        <span className="w-8 text-center text-xs font-semibold">{i.quantity}</span>
+                        <span className="w-7 text-center text-xs font-semibold tabular-nums" aria-live="polite">{i.quantity}</span>
                         <button
                           type="button"
                           onClick={() => setQuantity(i.key, i.quantity + 1)}
-                          className="grid size-8 place-items-center rounded-full transition-colors hover:bg-ink/5 disabled:opacity-30 disabled:hover:bg-transparent"
+                          className="grid size-11 place-items-center rounded-full transition-colors hover:bg-ink/5 active:scale-95 disabled:opacity-30 disabled:hover:bg-transparent"
                           disabled={i.quantity >= i.stock}
                           aria-label="Aumentar cantidad"
                         >
@@ -135,7 +135,7 @@ export function CartDrawer() {
 
         {/* Con el carrito vacío no se muestra envío ni total: no hay nada que cobrar. */}
         {items.length > 0 && (
-          <footer className="glass space-y-3 rounded-t-[28px] border-t-0 p-5 sm:rounded-bl-[32px]">
+          <footer className="sheet-ivory space-y-3 rounded-t-[28px] bg-[#fffdf8] p-5 sm:rounded-bl-[32px]">
             <div>
               <div className="text-xs text-ink-soft">
                 {missing > 0 ? `Te faltan ${formatCOP(missing)} para envío gratis.` : "¡Tienes envío gratis!"}
@@ -159,7 +159,7 @@ export function CartDrawer() {
             <Link
               href="/checkout"
               onClick={() => setOpen(false)}
-              className="block rounded-full bg-ink py-3.5 text-center text-sm font-semibold text-ivory shadow-soft transition-colors hover:bg-gold hover:text-ink"
+              className="btn-relief-ink block rounded-full bg-ink py-3.5 text-center text-sm font-semibold text-ivory transition-transform hover:-translate-y-px active:translate-y-px"
             >
               Ir a pagar
             </Link>

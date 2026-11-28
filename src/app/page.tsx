@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { getActiveCategories, getFeaturedProducts, getProducts } from "@/services/products";
 import { formatCOP } from "@/lib/format";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { ArrowRightIcon, CardIcon, ShieldIcon, TruckIcon } from "@/components/ui/Icons";
-import { Rail, Reveal } from "@/components/home/Motion";
+import { Rail, Reveal, Tilt } from "@/components/home/Motion";
 import { Section, SectionHeader } from "@/components/home/Section";
 import { HeroOrb } from "@/components/aura/HeroOrb";
 import { BRAND_STORY } from "@/components/brand/BrandStory";
@@ -70,7 +71,7 @@ export default async function HomePage() {
       {/* A. HERO: composición editorial con productos reales del catálogo (sin esfera ni partículas). */}
       <section className="hero-light relative isolate overflow-hidden bg-ink text-ivory">
         <div className="relative mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-10 sm:pt-14 lg:min-h-[min(86svh,820px)] lg:grid-cols-[1fr_1.08fr] lg:items-center lg:gap-14 lg:px-8 lg:pb-16">
-          <div className="relative z-10">
+          <div className="hero-front relative z-10">
             <p className="rise flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[.28em] text-gold-light">
               <span aria-hidden="true" className="h-px w-8 bg-gold" /> Calidad · Estilo · Confianza
             </p>
@@ -81,7 +82,7 @@ export default async function HomePage() {
             <p className="rise mt-6 max-w-[34ch] text-[15px] leading-7 text-ivory/70 [animation-delay:200ms] sm:text-base">
               Moda, accesorios y tecnología originales de Estados Unidos. Precios finales en pesos, impuestos incluidos y seguimiento de cada pedido.
             </p>
-            <div data-nosnippet className="rise mt-8 grid grid-cols-[1.4fr_1fr] gap-2.5 [animation-delay:260ms] sm:flex sm:flex-wrap sm:gap-3">
+            <div data-nosnippet className="rise mt-8 grid gap-2.5 [animation-delay:260ms] sm:flex sm:flex-wrap sm:gap-3">
               <Button href="/catalogo" variant="gold" className="!px-4 sm:!px-6">
                 Explorar la tienda <ArrowRightIcon width={16} height={16} />
               </Button>
@@ -99,13 +100,13 @@ export default async function HomePage() {
             </dl>
           </div>
           {/* Esfera 7H: obsidiana con filamentos de oro (WebGL2). Ocupa un cuadro fijo: no mueve el diseño al cargar. */}
-          <HeroOrb className="order-first -mb-4 mx-auto aspect-square w-[min(74vw,340px)] sm:w-[min(62vw,460px)] lg:order-none lg:mb-0 lg:w-full lg:max-w-[620px]" />
+          <HeroOrb className="orb-stage order-first -mb-6 mx-auto aspect-square w-[min(60vw,270px)] sm:-mb-4 sm:w-[min(62vw,460px)] lg:order-none lg:mb-0 lg:w-full lg:max-w-[620px]" />
         </div>
       </section>
 
       {/* Franja de beneficios: quieta (sin animación permanente), sobre el mismo negro del hero. */}
       <div className="border-y border-gold/15 bg-ink text-ivory/75" aria-label="Beneficios de comprar en 7H STORE">
-        <ul className="no-scrollbar mx-auto flex max-w-7xl items-center gap-x-8 overflow-x-auto px-5 py-4 text-[10px] font-semibold uppercase tracking-[.24em] lg:justify-between lg:px-8">
+        <ul className="no-scrollbar mx-auto flex max-w-7xl items-center gap-x-8 overflow-x-auto px-5 pb-[calc(1rem+28px)] pt-4 text-[10px] lg:pb-[calc(1rem+44px)] font-semibold uppercase tracking-[.24em] lg:justify-between lg:px-8">
           {STRIP.map((t, i) => (
             <li key={t} className="flex shrink-0 items-center gap-8">
               {i > 0 && <span aria-hidden="true" className="size-1 rounded-full bg-gold/70" />}
@@ -136,9 +137,13 @@ export default async function HomePage() {
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-6">
             <figure>
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] sm:aspect-[16/11] lg:aspect-[4/5]">
-                <Image src={HERO_IMAGE} alt="Campaña urbana 7H STORE: persona con ropa urbana bajo un viaducto de concreto" fill sizes="(min-width:1024px) 48vw, 100vw" className="object-cover object-[50%_35%]" />
-              </div>
+              <Tilt className="rounded-[22px]" max={4}>
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] ring-1 ring-ivory/10 sm:aspect-[16/11] lg:aspect-[4/5]">
+                  <div className="depth-drift absolute inset-0">
+                    <Image src={HERO_IMAGE} alt="Campaña urbana 7H STORE: persona con ropa urbana bajo un viaducto de concreto" fill sizes="(min-width:1024px) 48vw, 100vw" className="object-cover object-[50%_35%]" />
+                  </div>
+                </div>
+              </Tilt>
               <figcaption className="mt-3 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.24em] text-ivory/45">
                 <span aria-hidden="true" className="h-px w-6 bg-gold/60" /> Campaña 7H · Ciudad
               </figcaption>
@@ -187,14 +192,18 @@ export default async function HomePage() {
               const big = i === 0;
               return (
                 <Reveal key={c.slug} delay={i * 80} className={big ? "col-span-2 row-span-2" : i === 3 ? "col-span-2 lg:col-span-1" : ""}>
-                  <Link href={`/catalogo?categoria=${c.slug}`} className="group relative block h-full overflow-hidden rounded-[22px] bg-ink">
+                  <Tilt className="group h-full rounded-[22px]" max={big ? 4 : 6}>
+                  <Link href={`/catalogo?categoria=${c.slug}`} aria-label={`Ver ${c.label}`} className="object-frame relative block h-full overflow-hidden rounded-[22px] bg-ink">
                     {image ? (
-                      <Image src={image} alt="" fill sizes={big ? "(min-width:1024px) 50vw, 100vw" : "(min-width:1024px) 25vw, 50vw"} className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]" />
+                      <div className="depth-drift absolute inset-0">
+                        <Image src={image} alt="" fill sizes={big ? "(min-width:1024px) 50vw, 100vw" : "(min-width:1024px) 25vw, 50vw"} className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]" />
+                      </div>
                     ) : (
                       <div aria-hidden="true" className="flex h-full items-center justify-center"><span className="font-display text-6xl text-gold-light">{c.label.charAt(0)}</span></div>
                     )}
                     <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-ivory lg:p-6">
+                  </Link>
+                    <div style={{ "--z": "30px" } as CSSProperties} className="depth-layer pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-ivory lg:p-6">
                       <div>
                         {CATEGORY_EDITORIAL[c.slug] && <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-gold-light">{CATEGORY_EDITORIAL[c.slug].kicker}</p>}
                         <h3 className={`mt-1 font-display leading-none ${big ? "text-5xl lg:text-6xl" : "text-3xl"}`}>{c.label}</h3>
@@ -203,7 +212,7 @@ export default async function HomePage() {
                         <ArrowRightIcon width={16} height={16} />
                       </span>
                     </div>
-                  </Link>
+                  </Tilt>
                 </Reveal>
               );
             })}

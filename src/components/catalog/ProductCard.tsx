@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, type CSSProperties } from "react";
 import { formatCOP } from "@/lib/format";
 import { useCartStore } from "@/store/cart-store";
 import { isSizeAvailable } from "@/lib/sizes";
 import type { Product } from "@/types";
 import { BADGE_TONE_CLS, productBadges } from "@/lib/badges";
+import { Tilt } from "@/components/home/Motion";
 
 function ProductCardBase({ product, priority = false }: { product: Product; priority?: boolean }) {
   const addItem = useCartStore((s) => s.addItem);
@@ -31,12 +32,12 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
 
   return (
     <article className="group isolate flex h-full flex-col">
-      {/* IMAGEN (inclinación 3D al pasar el cursor) */}
-      {/* Foto protagonista: zoom suave y segunda foto al pasar el cursor; sin inclinación 3D ni brillos. */}
-      <div className="rounded-[22px]">
+      {/* IMAGEN: el producto es un objeto. Con mouse se inclina hacia el cursor y sus etiquetas flotan
+          por encima; en celular se queda quieto y responde al toque. */}
+      <Tilt className="rounded-[22px]" max={6}>
       <Link
         href={href}
-        className="relative block aspect-4/5 overflow-hidden rounded-[22px] bg-ivory-200 ring-1 ring-ink/[.06] transition-transform duration-300 active:scale-[.985] sm:active:scale-100"
+        className="object-frame relative block aspect-4/5 overflow-hidden rounded-[22px] bg-ivory-200 ring-1 ring-ink/[.06] transition-transform duration-300 active:scale-[.985] sm:active:scale-100"
         aria-label={`Ver ${product.name}`}
       >
         {product.images[0] && (
@@ -61,7 +62,9 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
             className="hidden scale-[1.04] object-cover opacity-0 transition-[transform,opacity] duration-700 ease-out sm:block sm:group-hover:scale-100 sm:group-hover:opacity-100"
           />
         )}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
+      </Link>
+        {/* Capas que flotan sobre la foto (fuera del marco recortado para conservar la profundidad). */}
+        <div style={{ "--z": "26px" } as CSSProperties} className="depth-layer pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {badges.map((b) => (
             <span key={b.key} className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wide shadow-soft ${BADGE_TONE_CLS[b.tone]}`}>
               {b.label}
@@ -69,11 +72,10 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
           ))}
         </div>
         {/* Llamado al pasar el cursor (solo computador) */}
-        <span aria-hidden="true" className="glass pointer-events-none absolute inset-x-3 bottom-3 hidden translate-y-3 rounded-full py-2 text-center text-xs font-semibold text-ink opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:block">
+        <span aria-hidden="true" style={{ "--z": "38px" } as CSSProperties} className="depth-layer float-chip pointer-events-none absolute inset-x-3 bottom-3 hidden translate-y-3 rounded-full py-2 text-center text-xs font-semibold text-ink opacity-0 transition-[translate,opacity] duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:block">
           Ver producto
         </span>
-      </Link>
-      </div>
+      </Tilt>
 
       {/* INFORMACIÓN */}
       <div className="mt-4 flex flex-1 flex-col px-0.5">
@@ -148,7 +150,7 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
                 ? "cursor-not-allowed bg-ink/[.06] text-ink/45"
                 : added
                   ? "bg-gold text-ink"
-                  : "btn-shine bg-ink text-ivory shadow-soft hover:bg-gold hover:text-ink hover:shadow-lift active:scale-[.98]"
+                  : "btn-shine btn-relief-ink bg-ink text-ivory hover:-translate-y-px active:translate-y-px active:scale-[.985]"
             }`}
           >
             {soldOut ? (
