@@ -15,13 +15,13 @@ import { createFakeDb } from "./helpers/fake-db";
 
 describe("mensaje de WhatsApp", () => {
   it("usa exactamente el texto acordado", () => {
-    const msg = buildWhatsAppOrderMessage({ name: "adidas NMD_R1 hombre", reference: "7H-ADI-NMDR1-H095", size: "US 9.5", priceCOP: 369_900 });
+    const msg = buildWhatsAppOrderMessage({ name: "adidas NMD_R1 hombre", reference: "7H-ADI-NMDR1-H095", size: "US 9.5", priceCOP: 349_900 });
     expect(msg).toBe(
       "¡Hola! Estoy interesado en comprar este producto de 7H STORE.\n\n" +
         "Producto: adidas NMD_R1 hombre\n" +
         "Referencia: 7H-ADI-NMDR1-H095\n" +
         "Talla: US 9.5\n" +
-        `Precio publicado: ${formatCOP(369_900)}\n\n` +
+        `Precio publicado: ${formatCOP(349_900)}\n\n` +
         "¿Me pueden confirmar disponibilidad y explicarme cómo realizar la compra?",
     );
   });
@@ -84,7 +84,7 @@ describe("venta registrada por WhatsApp (panel)", () => {
     f.seed.category("calzado");
   });
   const oneLeft = () => {
-    const p = f.seed.product({ name: "adidas NMD_R1 hombre", sizes: ["US 9.5"], stock: 1, priceCOP: 369_900 });
+    const p = f.seed.product({ name: "adidas NMD_R1 hombre", sizes: ["US 9.5"], stock: 1, priceCOP: 349_900 });
     const v = f.seed.variant(p.id, "US 9.5", 1);
     return { p, v };
   };
@@ -95,7 +95,7 @@ describe("venta registrada por WhatsApp (panel)", () => {
     expect(stockOf(v.id)).toBe(0);
     expect(order.status).toBe("PENDING_PAYMENT");
     expect(order.paymentMethod).toBe("WHATSAPP");
-    expect(order.totalCOP).toBe(369_900);
+    expect(order.totalCOP).toBe(349_900);
   });
   it("un segundo comprador de la misma unidad es rechazado y el stock nunca queda negativo", async () => {
     const { p, v } = oneLeft();

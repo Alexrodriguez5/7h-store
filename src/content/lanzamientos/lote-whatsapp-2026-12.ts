@@ -50,7 +50,7 @@ export const LOTE_WHATSAPP_2026_12: LaunchProduct[] = [
     description:
       "Tenis adidas NMD_R1 para hombre (la referencia NMD R1 se lee en el talón). Combinación de grises con detalles en verde claro, según las fotos. Talla disponible: US 9.5 (talla original de la etiqueta). " +
       UNICA,
-    priceCOP: 369_900,
+    priceCOP: 349_900,
     rangoRecomendadoCOP: [349_900, 399_900],
     compareAtPriceCOP: null,
     category: "calzado",
