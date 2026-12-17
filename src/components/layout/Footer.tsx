@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import type { Category } from "@/types";
+import { isWhatsAppSales } from "@/lib/sales-mode";
 
 export function Footer({ categories }: { categories: Category[] }) {
   return (
@@ -53,7 +54,7 @@ export function Footer({ categories }: { categories: Category[] }) {
         </div>
       </div>
       <div className="border-t border-white/10 px-5 py-5 text-center text-[10px] tracking-wider text-ivory/60">
-        <p>Pagos: tarjeta · PSE · transferencia · consignación · © {new Date().getFullYear()} 7H STORE</p>
+        <p>{isWhatsAppSales() ? "Compras y pagos coordinados por WhatsApp" : "Pagos: tarjeta · PSE · transferencia · consignación"} · © {new Date().getFullYear()} 7H STORE</p>
         <p className="mt-2">
           {/* Solo la marca. Los datos del proveedor que exige la ley (art. 50, Ley 1480) están en Términos. */}
           <Link href="/terminos#vendedor" className="underline underline-offset-2 hover:text-gold-light">Información legal</Link>

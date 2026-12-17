@@ -10,6 +10,7 @@ import { notifyCustomer } from "@/lib/order-emails";
 import { getShippingZones } from "@/lib/services/shipping-zones";
 import { enviaUsesCheckoutRates } from "@/lib/envia";
 import { quoteCart } from "@/lib/services/shipping-quote";
+import { isWhatsAppSales } from "@/lib/sales-mode";
 
 /**
  * GET /api/orders?intento=CLAVE — ¿existe ya un pedido para este intento de compra?
@@ -24,13 +25,18 @@ export async function GET(req: Request) {
   const order = await prisma.order.findUnique({ where: { idempotencyKey: key }, select: { id: true, publicCode: true, status: true, totalCOP: true, customerEmail: true, paymentMethod: true } });
   if (!order) return NextResponse.json({ found: false }, { status: 404, headers: { "Cache-Control": "no-store" } });
   let redirectUrl: string | undefined;
-  if (order.status === "PENDING_PAYMENT" && (order.paymentMethod === "CARD" || order.paymentMethod === "PSE")) {
+  // En modo WhatsApp no se generan enlaces de la pasarela: el pago se coordina por chat.
+  if (!isWhatsAppSales() && order.status === "PENDING_PAYMENT" && (order.paymentMethod === "CARD" || order.paymentMethod === "PSE")) {
     redirectUrl = (await new WompiGateway().createCheckout({ id: order.id, publicCode: order.publicCode, totalCOP: order.totalCOP, customerEmail: order.customerEmail, paymentMethod: order.paymentMethod === "CARD" ? "card" : "pse" })).redirectUrl;
   }
   return NextResponse.json({ found: true, publicCode: order.publicCode, redirectUrl }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: Request) {
+  // Modo WhatsApp: la tienda no recibe pedidos ni pagos en línea. La venta se coordina por chat y la registra el admin.
+  if (isWhatsAppSales()) {
+    return NextResponse.json({ error: "Las compras se coordinan por WhatsApp. Usa el botón «Comprar por WhatsApp» del producto." }, { status: 410 });
+  }
   // Cada pedido reserva stock 24 h: se limita por IP para que nadie pueda "secuestrar" el inventario con bots.
   const limit = await consume(`orders:ip:${getClientIp(req)}`, 15, 60 * MIN);
   if (!limit.allowed) return tooMany(limit.retryAfterSec, "Hiciste demasiados pedidos seguidos. Espera un momento o escríbenos por Instagram.");

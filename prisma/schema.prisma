@@ -28,6 +28,8 @@ enum PaymentMethod {
   PSE
   BANK_TRANSFER
   CASH_DEPOSIT
+  /// Venta coordinada por WhatsApp: el pago lo acuerda y confirma el administrador.
+  WHATSAPP
 }
 
 enum PaymentStatus {
@@ -61,6 +63,8 @@ model Category {
 model Product {
   id                String           @id @default(cuid())
   slug              String           @unique
+  /// Referencia interna (SKU) que el cliente ve en la ficha y en el mensaje de WhatsApp. Opcional y única.
+  sku               String?          @unique
   name              String
   brand             String
   description       String

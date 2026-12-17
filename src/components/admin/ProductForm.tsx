@@ -11,7 +11,9 @@ import { MANUAL_BADGES, MANUAL_BADGE_KEYS } from "@/lib/badges";
 import { onlyDigits } from "@/components/ui/useFieldGuard";
 
 export interface ProductFormValues {
-  name: string; slug: string; brand: string; description: string; priceCOP: string; compareAtPriceCOP: string;
+  name: string; slug: string; brand: string;
+  /** Referencia interna única (aparece en la ficha y en el mensaje de WhatsApp). */
+  sku?: string; description: string; priceCOP: string; compareAtPriceCOP: string;
   category: string; gender: string; isAccessory: boolean; featured: boolean; active: boolean;
   images: string[]; tags: string; stock: string; hasSizes: boolean;
   /** Peso empacado (g) y medidas del paquete (cm), como texto del formulario. */
@@ -72,7 +74,7 @@ export function ProductForm({ initial = EMPTY_PRODUCT, productId, categories, fr
     setError(undefined);
     const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
     const payload = {
-      name: v.name, slug: v.slug.trim() ? v.slug.trim() : undefined, brand: v.brand, description: v.description,
+      name: v.name, slug: v.slug.trim() ? v.slug.trim() : undefined, sku: v.sku?.trim() ? v.sku.trim() : null, brand: v.brand, description: v.description,
       priceCOP: num(v.priceCOP), compareAtPriceCOP: v.compareAtPriceCOP.trim() ? num(v.compareAtPriceCOP) : null,
       category: v.category, gender: v.gender, isAccessory: v.isAccessory, featured: v.featured, active: v.active,
       images: v.images, tags: v.tags.split(",").map((t) => t.trim()).filter(Boolean),
@@ -117,6 +119,8 @@ export function ProductForm({ initial = EMPTY_PRODUCT, productId, categories, fr
             <div><label htmlFor="brand" className={labelCls}>Marca *</label><input id="brand" required value={v.brand} onChange={(e) => set("brand", e.target.value)} className={inputCls} /></div>
             <div><label htmlFor="slug" className={labelCls}>Slug (URL)</label><input id="slug" value={v.slug} onChange={(e) => { setSlugTouched(true); set("slug", e.target.value); }} className={inputCls} placeholder="se genera del nombre" /></div>
           </div>
+          <div><label htmlFor="sku" className={labelCls}>SKU / referencia interna</label><input id="sku" value={v.sku ?? ""} maxLength={40} onChange={(e) => set("sku", e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))} className={inputCls} placeholder="Ej.: 7H-ADI-NMDR1-095" />
+            <p className="mt-1 text-[11px] text-ink-soft">Opcional y único. Letras, números y guiones. Si lo dejas vacío, el mensaje de WhatsApp usa el slug.</p></div>
           <div><label htmlFor="description" className={labelCls}>Descripción *</label><textarea id="description" required rows={5} value={v.description} onChange={(e) => set("description", e.target.value)} className={inputCls} /></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label htmlFor="price" className={labelCls}>Precio (COP) *</label><input maxLength={11} id="price" type="text" inputMode="numeric" required value={v.priceCOP} onChange={onlyDigits((e) => set("priceCOP", e.target.value), "money")} className={inputCls} /></div>

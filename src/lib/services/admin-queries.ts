@@ -54,7 +54,7 @@ export const getOrderDetail = (id: string) =>
 export async function listProductsAdmin() {
   const rows = await prisma.product.findMany({
     select: {
-      id: true, slug: true, name: true, brand: true, priceCOP: true, compareAtPriceCOP: true, description: true, images: true, stock: true, featured: true, active: true, sizes: true,
+      id: true, slug: true, sku: true, name: true, brand: true, priceCOP: true, compareAtPriceCOP: true, description: true, images: true, stock: true, featured: true, active: true, sizes: true,
       category: { select: { label: true, active: true } },
       variants: { select: { id: true, size: true, stock: true } },
     },

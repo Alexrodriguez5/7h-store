@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/layout/LegalPage";
 import { BUSINESS, orPending } from "@/lib/business";
+import { isWhatsAppSales } from "@/lib/sales-mode";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones",
@@ -24,14 +25,24 @@ export default function TermsPage() {
       </section>
       <section>
         <h2>2. Productos y precios</h2>
-        <p>Los precios se publican en pesos colombianos (COP) e incluyen los impuestos aplicables. Las imágenes son ilustrativas. La disponibilidad se confirma al crear el pedido: las unidades quedan reservadas durante 24 horas mientras se completa el pago.</p>
+        <p>Los precios se publican en pesos colombianos (COP) e incluyen los impuestos aplicables. Las imágenes son ilustrativas. {isWhatsAppSales() ? "La disponibilidad se confirma por WhatsApp antes de acordar el pago." : "La disponibilidad se confirma al crear el pedido: las unidades quedan reservadas durante 24 horas mientras se completa el pago."}</p>
       </section>
       <section>
         <h2>3. Pedidos y pagos</h2>
         <ul>
-          <li>Tarjeta y PSE se procesan a través de Wompi; 7H STORE no almacena datos de tarjetas.</li>
-          <li>Transferencia y consignación: el pedido se confirma cuando verificamos el dinero en la cuenta.</li>
-          <li>Si el pago no se completa en 24 horas, el pedido expira y las unidades se liberan.</li>
+          {isWhatsAppSales() ? (
+            <>
+              <li>Las compras se coordinan por WhatsApp: el cliente consulta el producto y 7H STORE confirma la disponibilidad, el valor total y la forma de pago antes de cobrar.</li>
+              <li>Abrir el chat no aparta el producto. La venta se confirma cuando 7H STORE verifica el pago.</li>
+              <li>Si se aparta una unidad mientras se completa el pago, el plazo se informa por el chat; al vencer, la unidad vuelve a estar disponible.</li>
+            </>
+          ) : (
+            <>
+              <li>Tarjeta y PSE se procesan a través de Wompi; 7H STORE no almacena datos de tarjetas.</li>
+              <li>Transferencia y consignación: el pedido se confirma cuando verificamos el dinero en la cuenta.</li>
+              <li>Si el pago no se completa en 24 horas, el pedido expira y las unidades se liberan.</li>
+            </>
+          )}
         </ul>
       </section>
       <section>

@@ -18,7 +18,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
   await requireAdminPage();
   const order = await getOrderDetail((await params).id);
   if (!order) notFound();
-  const manual = order.paymentMethod === "BANK_TRANSFER" || order.paymentMethod === "CASH_DEPOSIT";
+  const manual = order.paymentMethod === "BANK_TRANSFER" || order.paymentMethod === "CASH_DEPOSIT" || order.paymentMethod === "WHATSAPP";
   const approvedLate = (order.status === "EXPIRED" || order.status === "CANCELLED") && order.payments.some((p) => p.status === "APPROVED");
 
   return (
@@ -76,7 +76,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
         </div>
 
         <div className="space-y-6">
-          <Card title="Gestionar pedido"><OrderActions orderId={order.id} status={order.status} isManualPayment={manual} enviaEnabled={isEnviaConfigured()} carrier={order.carrier} trackingNumber={order.trackingNumber} /></Card>
+          <Card title="Gestionar pedido"><OrderActions orderId={order.id} status={order.status} isManualPayment={manual} isWhatsApp={order.paymentMethod === "WHATSAPP"} enviaEnabled={isEnviaConfigured()} carrier={order.carrier} trackingNumber={order.trackingNumber} /></Card>
           <Card title="Cliente">
             <dl>
               <Row k="Nombre" v={order.customerFullName} />

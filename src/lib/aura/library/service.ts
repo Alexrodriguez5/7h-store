@@ -9,6 +9,7 @@ import { scanPrivate } from "../privacy";
 import { buildIndex, matchQuestion, type LibraryDoc, type MatchResult } from "./match";
 import { SEED, SEED_VERSION } from "./seed";
 import { conceptsOf, normalize, stem, tokens } from "./text";
+import { isWhatsAppSales } from "@/lib/sales-mode";
 
 /**
  * Cerebro de AURA · biblioteca de conocimiento (nivel 1).
@@ -28,7 +29,7 @@ export function renderBody(body: string) {
   return body
     .replaceAll("{{envio_gratis}}", formatCOP(FREE_SHIPPING_THRESHOLD))
     .replaceAll("{{plazo_envio}}", BUSINESS.shippingTime ?? DEFAULT_ETA)
-    .replaceAll("{{aviso_pagos}}", sandbox ? " Importante: por ahora el pago con tarjeta y PSE está en modo de prueba y no realiza cobros reales; para comprar hoy elige transferencia o consignación." : "")
+    .replaceAll("{{aviso_pagos}}", isWhatsAppSales() ? " Importante: en este momento las compras y los pagos se coordinan por WhatsApp con el botón «Comprar por WhatsApp» de cada producto; la tienda no cobra en línea." : sandbox ? " Importante: por ahora el pago con tarjeta y PSE está en modo de prueba y no realiza cobros reales; para comprar hoy elige transferencia o consignación." : "")
     .trim();
 }
 

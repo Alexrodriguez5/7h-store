@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin/guard";
 import { listOrders } from "@/lib/services/admin-queries";
+import { expireOverdueOrders } from "@/lib/services/whatsapp-sales";
+import { invalidateProducts } from "@/lib/cache";
 import { orderListQuery } from "@/lib/schemas/admin";
 import { derivePaymentStatus, ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/order-status";
 import { formatCOP } from "@/lib/format";
@@ -10,6 +12,8 @@ export const metadata = { title: "Pedidos" };
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireAdminPage();
+  // Libera reservas vencidas al abrir el listado (el cron diario puede no haber pasado todavía).
+  if (await expireOverdueOrders().catch(() => 0)) invalidateProducts();
   const raw = await searchParams;
   const clean = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]).filter(([, v]) => v));
   const parsed = orderListQuery.safeParse(clean);
@@ -26,7 +30,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHeader title="Pedidos" subtitle={`${total} pedido(s)${filtered ? " con los filtros aplicados" : ""}.`} />
+      <PageHeader title="Pedidos" subtitle={`${total} pedido(s)${filtered ? " con los filtros aplicados" : ""}.`} action={<Link href="/admin/pedidos/venta-whatsapp" className={btnPrimary}>Registrar venta por WhatsApp</Link>} />
 
       <form method="get" className="mb-6 grid gap-3 rounded-2xl border border-ink/[.07] bg-white p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]">
         <div><label htmlFor="q" className={labelCls}>Buscar</label><input id="q" name="q" defaultValue={clean.q} placeholder="Nº de pedido, nombre o correo" className={inputCls} /></div>

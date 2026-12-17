@@ -6,10 +6,12 @@ import { jsonLdScript, siteUrl } from "@/lib/seo";
 import { formatCOP } from "@/lib/format";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { AddToCart } from "@/components/product/AddToCart";
+import { BuyOnWhatsApp } from "@/components/product/BuyOnWhatsApp";
+import { isWhatsAppSales } from "@/lib/sales-mode";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CardIcon, ChevronDownIcon, ShieldIcon, TruckIcon } from "@/components/ui/Icons";
 import { DEFAULT_ETA, FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
-import { BADGE_TONE_CLS, discountPercent, productBadges } from "@/lib/badges";
+import { BADGE_TONE_CLS, discountPercent, productBadges, stockLabel, stockStatus } from "@/lib/badges";
 import { BUSINESS } from "@/lib/business";
 import { ProductSpecs } from "@/components/product/ProductSpecs";
 import { ProductVideo } from "@/components/product/ProductVideo";
@@ -50,6 +52,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const discount = discountPercent(p);
   const badges = productBadges(p);
   const confirmed = new Set(p.badges ?? []);
+  const whatsappSales = isWhatsAppSales();
+  const status = stockStatus(p.stock);
   const [rv, customer] = await Promise.all([getProductReviews(p.id), getCurrentCustomer()]);
   const own = customer ? await prisma.review.findUnique({ where: { productId_customerId: { productId: p.id, customerId: customer.id } }, select: { status: true } }) : null;
   const viewer = {
@@ -62,7 +66,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     "@context": "https://schema.org",
     "@type": "Product",
     name: p.name,
-    sku: p.id,
+    sku: p.sku ?? p.id,
     url,
     category: categoryLabel,
     brand: { "@type": "Brand", name: p.brand },
@@ -118,6 +122,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </ul>
           )}
           <h1 className="mt-2 type-h2">{p.name}</h1>
+          {p.sku && <p className="mt-2 text-[11px] font-medium uppercase tracking-[.14em] text-ink-soft">Ref. {p.sku}</p>}
           <div className="mt-5 flex flex-wrap items-end gap-3">
             <span className="text-3xl font-extrabold tabular-nums tracking-tight sm:text-4xl">{formatCOP(p.priceCOP)}</span>
             {discount > 0 && p.compareAtPriceCOP && (
@@ -134,26 +139,20 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="mt-7 flex items-center gap-2 border-y border-ink/10 py-5">
             <span
               aria-hidden="true"
-              className={`size-2 rounded-full ${p.stock === 0 ? "bg-error" : p.stock <= 5 ? "bg-warning" : "bg-success"}`}
+              className={`size-2 rounded-full ${status === "AGOTADO" ? "bg-error" : status === "DISPONIBLE" ? "bg-success" : "bg-warning"}`}
             />
-            <p className="text-xs font-semibold">
-              {p.stock === 0
-                ? "Agotado"
-                : p.stock <= 5
-                  ? `Quedan ${p.stock} unidades`
-                  : `Disponible`}
-            </p>
+            <p className="text-xs font-semibold">{stockLabel(p.stock)}</p>
           </div>
           <div className="mt-7">
-            <AddToCart product={p} />
+            {whatsappSales ? <BuyOnWhatsApp product={p} /> : <AddToCart product={p} />}
           </div>
           <a href={`/habla-con-7h?tema=CARACTERISTICAS&producto=${encodeURIComponent(p.slug)}&asunto=${encodeURIComponent(p.name)}`} className="mt-3 inline-flex min-h-11 items-center text-xs font-semibold underline-offset-4 hover:text-gold hover:underline">
             ¿Tienes una pregunta sobre este producto? Habla con 7H STORE
           </a>
           <ul className="mt-6 grid grid-cols-2 gap-3 text-xs text-ink-soft">
             {[
-              { Icon: TruckIcon, text: `Envío gratis desde ${formatCOP(FREE_SHIPPING_THRESHOLD)}` },
-              { Icon: CardIcon, text: "Pago seguro: tarjeta, PSE o transferencia" },
+              { Icon: TruckIcon, text: whatsappSales ? "Envío a toda Colombia" : `Envío gratis desde ${formatCOP(FREE_SHIPPING_THRESHOLD)}` },
+              { Icon: CardIcon, text: whatsappSales ? "Compra y pago coordinados por WhatsApp" : "Pago seguro: tarjeta, PSE o transferencia" },
               { Icon: ShieldIcon, text: confirmed.has("ORIGINAL") ? "Producto original confirmado" : "Envío nacional con guía" },
               { Icon: ShieldIcon, text: "Retracto y garantía legal" },
             ].map(({ Icon, text }) => (
@@ -168,7 +167,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               ["Descripción", p.description],
               [
                 "Envío y entrega",
-                `Envío a toda Colombia con transportadora y número de guía. Gratis desde ${formatCOP(FREE_SHIPPING_THRESHOLD)}; en compras menores el costo según tu ciudad aparece en el checkout antes de pagar.`,
+                whatsappSales
+                  ? "Envío a toda Colombia con transportadora y número de guía. El costo según tu ciudad te lo confirmamos por WhatsApp antes de que pagues."
+                  : `Envío a toda Colombia con transportadora y número de guía. Gratis desde ${formatCOP(FREE_SHIPPING_THRESHOLD)}; en compras menores el costo según tu ciudad aparece en el checkout antes de pagar.`,
               ],
               [
                 "Devoluciones",

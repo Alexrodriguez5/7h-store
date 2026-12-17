@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BUSINESS } from "@/lib/business";
 import { formatCOP } from "@/lib/format";
 import { DEFAULT_ETA, FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
+import { isWhatsAppSales } from "@/lib/sales-mode";
 
 /**
  * FUENTE ÚNICA de las preguntas frecuentes: la usan la página /preguntas-frecuentes (texto con enlaces)
@@ -16,8 +17,15 @@ export function faqs(): { group: string; items: { q: string; a: ReactNode; plain
       group: "Productos y pagos",
       items: [
         { q: "¿Los precios incluyen impuestos?", plain: "Sí. Todos los precios están en pesos colombianos (COP) e incluyen los impuestos aplicables.", a: <>Sí. Todos los precios están en pesos colombianos (COP) e incluyen los impuestos aplicables.</> },
-        { q: "¿Qué medios de pago aceptan?", plain: "Tarjeta y PSE a través de Wompi, transferencia y consignación. 7H STORE no almacena los datos de tu tarjeta.", a: <>Tarjeta y PSE a través de Wompi, transferencia y consignación. 7H STORE no almacena los datos de tu tarjeta.</> },
-        { q: "¿Cuánto tiempo tengo para pagar?", plain: "Al crear el pedido reservamos las unidades durante 24 horas. Si el pago no se completa en ese plazo, el pedido expira y las unidades se liberan.", a: <>Al crear el pedido reservamos las unidades durante <strong>24 horas</strong>. Si el pago no se completa en ese plazo, el pedido expira y las unidades se liberan.</> },
+        ...(isWhatsAppSales()
+          ? [
+              { q: "¿Cómo compro?", plain: "Elige el producto y la talla disponible y toca «Comprar por WhatsApp». Te confirmamos disponibilidad y te explicamos cómo pagar por chat. Abrir el chat no aparta la unidad.", a: <>Elige el producto y la talla disponible y toca <strong>«Comprar por WhatsApp»</strong>. Te confirmamos disponibilidad y te explicamos cómo pagar por chat. Abrir el chat no aparta la unidad.</> },
+              { q: "¿Cuánto tiempo tengo para pagar?", plain: "Cuando acordamos la compra por WhatsApp podemos apartar la unidad por un plazo que te indicamos en el chat. Si el pago no se completa en ese plazo, la unidad vuelve a estar disponible.", a: <>Cuando acordamos la compra por WhatsApp podemos apartar la unidad por un plazo que te indicamos en el chat. Si el pago no se completa en ese plazo, la unidad vuelve a estar disponible.</> },
+            ]
+          : [
+              { q: "¿Qué medios de pago aceptan?", plain: "Tarjeta y PSE a través de Wompi, transferencia y consignación. 7H STORE no almacena los datos de tu tarjeta.", a: <>Tarjeta y PSE a través de Wompi, transferencia y consignación. 7H STORE no almacena los datos de tu tarjeta.</> },
+              { q: "¿Cuánto tiempo tengo para pagar?", plain: "Al crear el pedido reservamos las unidades durante 24 horas. Si el pago no se completa en ese plazo, el pedido expira y las unidades se liberan.", a: <>Al crear el pedido reservamos las unidades durante <strong>24 horas</strong>. Si el pago no se completa en ese plazo, el pedido expira y las unidades se liberan.</> },
+            ]),
         { q: "¿Necesito crear una cuenta para comprar?", plain: "No. Puedes comprar como invitado. Si después entras con el mismo correo de la compra, verás todos tus pedidos en Mi cuenta.", a: <>No. Puedes comprar como invitado. Si después entras con el mismo correo de la compra, verás todos tus pedidos en <Link href="/cuenta">Mi cuenta</Link>.</> },
       ],
     },

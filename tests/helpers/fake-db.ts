@@ -45,7 +45,7 @@ export function createFakeDb() {
   const id = (p: string) => `${p}_${++seq}`;
   /** Registro de operaciones (para medir cuántas consultas hace cada acción). */
   const ops: string[] = [];
-  const unique: Partial<Record<Table, string[]>> = { category: ["slug"], product: ["slug"], adminUser: ["email"], adminSession: ["tokenHash"], adminPasswordReset: ["tokenHash"], customer: ["email"], customerSession: ["tokenHash"], supportRequest: ["code"], counter: ["key"], order: ["idempotencyKey"] };
+  const unique: Partial<Record<Table, string[]>> = { category: ["slug"], product: ["slug", "sku"], adminUser: ["email"], adminSession: ["tokenHash"], adminPasswordReset: ["tokenHash"], customer: ["email"], customerSession: ["tokenHash"], supportRequest: ["code"], counter: ["key"], order: ["idempotencyKey"] };
   const defaults: Partial<Record<Table, Row>> = {
     category: { active: true, sortOrder: 0, imageUrl: null },
     adminUser: { role: "ADMIN", active: true, lastLoginAt: null, passwordChangedAt: new Date(0) },
