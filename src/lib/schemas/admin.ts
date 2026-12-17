@@ -2,7 +2,7 @@ import { MANUAL_BADGE_KEYS, type ManualBadge } from "@/lib/badges";
 import { personName } from "@/lib/validation/fields";
 import { z } from "zod";
 import { isAllowedImageUrl } from "@/lib/images";
-import { isValidSize } from "@/lib/sizes";
+import { isValidSize, normalizeSize } from "@/lib/sizes";
 
 /** Formato de slug: minúsculas, números y guiones (sin guion al inicio/fin). */
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -31,7 +31,7 @@ export function isAllowedVideoUrl(url: string) {
 }
 
 export const variantInput = z.object({
-  size: z.string().trim().min(1, "Talla requerida").max(10).transform((s) => s.toUpperCase()),
+  size: z.string().trim().min(1, "Talla requerida").max(10).transform(normalizeSize),
   stock: stockInt,
   /** Stock que el admin VIO al abrir el formulario. Si no lo cambió, no se toca (evita deshacer reservas de compras). */
   expectedStock: stockInt.optional(),
@@ -42,6 +42,16 @@ export const productInput = z
     name: z.string().trim().min(3, "El nombre es obligatorio (mín. 3 caracteres)").max(120),
     slug: z.string().trim().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug inválido (minúsculas, números y guiones)").optional().or(z.literal("")),
     brand: z.string().trim().min(1, "La marca es obligatoria").max(60),
+    /** Referencia interna (SKU). Opcional; si se usa, es única. Letras, números y guiones. */
+    sku: z
+      .string()
+      .trim()
+      .max(40)
+      .transform((v) => v.toUpperCase())
+      .refine((v) => v === "" || /^[A-Z0-9][A-Z0-9-]{1,39}$/.test(v), "SKU no válido: usa letras, números y guiones (2 a 40)")
+      .transform((v) => (v ? v : null))
+      .nullable()
+      .optional(),
     description: z.string().trim().min(10, "Describe el producto (mín. 10 caracteres)").max(4000),
     priceCOP: z.number({ error: "Precio inválido" }).int("El precio debe ser entero").positive("El precio debe ser mayor a 0").max(100_000_000),
     compareAtPriceCOP: z.number().int().positive().max(100_000_000).nullable().optional(),
@@ -162,7 +172,7 @@ export const changePasswordInput = z.object({ currentPassword: z.string().min(1,
 export const orderListQuery = z.object({
   q: z.string().trim().max(100).optional(),
   status: z.enum(["PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "EXPIRED"]).optional(),
-  method: z.enum(["CARD", "PSE", "BANK_TRANSFER", "CASH_DEPOSIT"]).optional(),
+  method: z.enum(["CARD", "PSE", "BANK_TRANSFER", "CASH_DEPOSIT", "WHATSAPP"]).optional(),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),

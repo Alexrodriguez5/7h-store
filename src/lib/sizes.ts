@@ -43,11 +43,16 @@ export function totalStock(variants: { stock: number }[] | undefined, fallback: 
   return variants?.length ? variants.reduce((n, v) => n + v.stock, 0) : fallback;
 }
 
+/** Normaliza una talla US a "US 9.5" (con espacio). Otras tallas no cambian. */
+export const normalizeSize = (size: string) => size.trim().toUpperCase().replace(/^US ?(\d)/, "US $1");
+
 /** Validación de tallas según categoría (ropa: S/M/L… o numérica; calzado: 20–52). */
 export function isValidSize(category: string, size: string): boolean {
   const s = size.trim().toUpperCase();
   if (!s || s.length > 10) return false;
   if (category === "calzado") {
+    // Talla estadounidense conservada tal cual (p. ej. "US 9", "US 9.5"); el género lo indica el producto.
+    if (/^US ?\d{1,2}(\.5)?$/.test(s)) return true;
     const n = Number(s);
     return Number.isFinite(n) && n >= 20 && n <= 52 && (n * 2) % 1 === 0;
   }

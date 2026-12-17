@@ -14,7 +14,7 @@ export type OrderEmailKind = "created" | "paid" | "shipped" | "delivered" | "can
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-const METHOD: Record<string, string> = { CARD: "tarjeta", PSE: "PSE", BANK_TRANSFER: "transferencia bancaria", CASH_DEPOSIT: "consignación" };
+const METHOD: Record<string, string> = { CARD: "tarjeta", PSE: "PSE", BANK_TRANSFER: "transferencia bancaria", CASH_DEPOSIT: "consignación", WHATSAPP: "el medio acordado por WhatsApp" };
 
 interface OrderForEmail {
   publicCode: string;
@@ -43,7 +43,9 @@ export function buildOrderEmail(kind: OrderEmailKind, o: OrderForEmail) {
   const copy: Record<OrderEmailKind, { subject: string; lead: string }> = {
     created: {
       subject: `Recibimos tu pedido ${o.publicCode}`,
-      lead: manual
+      lead: o.paymentMethod === "WHATSAPP"
+        ? `Apartamos tu producto hasta el ${deadline} mientras completas el pago que acordamos por WhatsApp. Cuando lo recibamos te confirmamos la compra.`
+        : manual
         ? `Recibimos tu pedido. Para confirmarlo, realiza el pago por ${METHOD[o.paymentMethod] ?? "el método elegido"} antes del ${deadline} y sube el comprobante en la página de tu pedido.`
         : `Recibimos tu pedido. Si aún no completaste el pago con ${METHOD[o.paymentMethod] ?? "Wompi"}, puedes hacerlo desde la página de tu pedido antes del ${deadline}.`,
     },
@@ -93,7 +95,8 @@ export function buildOrderEmail(kind: OrderEmailKind, o: OrderForEmail) {
 
 async function send(kind: OrderEmailKind, where: { id: string } | { publicCode: string }) {
   const order = await prisma.order.findUnique({ where, include: { items: true } });
-  if (!order) return;
+  // Ventas registradas desde WhatsApp sin correo del cliente: no hay a quién escribir.
+  if (!order || !order.customerEmail) return;
   const ok = await sendEmail({ to: order.customerEmail, ...buildOrderEmail(kind, order) });
   console.info(`[order-email] ${order.publicCode} ${kind} → ${ok ? "enviado" : "no enviado"}`);
 }

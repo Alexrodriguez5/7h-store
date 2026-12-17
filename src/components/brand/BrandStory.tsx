@@ -1,4 +1,5 @@
 import { CardIcon, ShieldIcon, TruckIcon } from "@/components/ui/Icons";
+import { isWhatsAppSales } from "@/lib/sales-mode";
 
 /**
  * Presentación institucional de 7H STORE (portada y /nosotros).
@@ -14,12 +15,12 @@ export const BRAND_STORY = [
 export const BRAND_PILLARS = [
   { Icon: ShieldIcon, title: "Calidad", text: "Productos seleccionados, con información clara antes de comprar y garantía legal después." },
   { Icon: CardIcon, title: "Estilo", text: "Tendencias, tecnología y piezas para tu día a día, reunidas en una sola tienda." },
-  { Icon: TruckIcon, title: "Confianza", text: "Precios en COP con impuestos, pagos seguros con Wompi, guía de envío y seguimiento en tu cuenta." },
+  { Icon: TruckIcon, title: "Confianza", text: isWhatsAppSales() ? "Precios en COP con impuestos, compra asesorada por WhatsApp, guía de envío y seguimiento en tu cuenta." : "Precios en COP con impuestos, pagos seguros con Wompi, guía de envío y seguimiento en tu cuenta." },
 ] as const;
 
 export const BRAND_PROMISES = [
   "Precios finales en pesos colombianos, con impuestos incluidos.",
-  "Tarjeta y PSE con Wompi, transferencia o consignación. No guardamos los datos de tu tarjeta.",
+  isWhatsAppSales() ? "Compra y pago coordinados por WhatsApp, con confirmación de disponibilidad antes de pagar." : "Tarjeta y PSE con Wompi, transferencia o consignación. No guardamos los datos de tu tarjeta.",
   "Envío a toda Colombia con transportadora y número de guía.",
   "Todos tus pedidos, su pago y su envío, en Mi cuenta.",
   "Derecho de retracto, garantía legal y PQR con número de radicado.",

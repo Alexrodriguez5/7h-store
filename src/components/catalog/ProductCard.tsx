@@ -7,7 +7,9 @@ import { formatCOP } from "@/lib/format";
 import { useCartStore } from "@/store/cart-store";
 import { isSizeAvailable } from "@/lib/sizes";
 import type { Product } from "@/types";
-import { BADGE_TONE_CLS, productBadges } from "@/lib/badges";
+import { BADGE_TONE_CLS, productBadges, stockLabel, stockStatus } from "@/lib/badges";
+import { isWhatsAppSales } from "@/lib/sales-mode";
+import { WhatsAppGlyph, availableSizes, useWhatsAppHref } from "@/components/product/BuyOnWhatsApp";
 import { Tilt } from "@/components/home/Motion";
 
 function ProductCardBase({ product, priority = false }: { product: Product; priority?: boolean }) {
@@ -20,8 +22,15 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
     return () => clearTimeout(t);
   }, [added]);
 
+  const whatsappSales = isWhatsAppSales();
+  // Venta por WhatsApp: solo se ofrecen las tallas con unidades; con una sola, se elige sola.
+  const offered = whatsappSales ? availableSizes(product) : product.sizes ?? [];
+  const singleSize = whatsappSales && offered.length === 1 ? offered[0] : undefined;
+  const chosen = singleSize ?? size;
+  const waHref = useWhatsAppHref(product, chosen);
   const needsSize = !!product.sizes?.length;
   const soldOut = product.stock === 0;
+  const status = stockStatus(product.stock);
   const discount =
     product.compareAtPriceCOP && product.compareAtPriceCOP > product.priceCOP
       ? Math.round((1 - product.priceCOP / product.compareAtPriceCOP) * 100)
@@ -90,8 +99,8 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
         </h3>
 
         <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-ink-soft">
-          <span aria-hidden="true" className={`size-1.5 rounded-full ${soldOut ? "bg-error" : product.stock <= 3 ? "bg-warning" : "bg-success"}`} />
-          {soldOut ? "Agotado" : product.stock <= 3 ? `Últimas ${product.stock} unidades` : "Disponible"}
+          <span aria-hidden="true" className={`size-1.5 rounded-full ${status === "AGOTADO" ? "bg-error" : status === "DISPONIBLE" ? "bg-success" : "bg-warning"}`} />
+          {stockLabel(product.stock)}
         </p>
 
         <p className="mt-1 flex items-baseline gap-2">
@@ -103,13 +112,18 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
 
         {/* TALLAS */}
         <div className="mt-3 min-h-11">
-          {needsSize && (
+          {needsSize && singleSize && (
+            <p className="inline-flex h-11 items-center rounded-full border border-ink/15 bg-white/60 px-3.5 text-xs font-medium text-ink">
+              Talla única · {singleSize}
+            </p>
+          )}
+          {needsSize && !singleSize && !(whatsappSales && soldOut) && (
             <div
               className="no-scrollbar -mx-0.5 flex items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5"
               role="radiogroup"
               aria-label={`Seleccionar talla para ${product.name}`}
             >
-              {product.sizes!.map((s) => {
+              {offered.map((s) => {
                 const isSelected = size === s;
                 const available = isSizeAvailable(product, s);
 
@@ -141,6 +155,23 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
 
         {/* BOTÓN */}
         <div className="mt-auto pt-3">
+          {whatsappSales ? (
+            waHref ? (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-shine btn-relief-ink inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-ink py-2.5 text-sm font-medium text-ivory transition-all duration-200 hover:-translate-y-px active:translate-y-px active:scale-[.985]"
+              >
+                <WhatsAppGlyph size={16} />
+                Comprar por WhatsApp
+              </a>
+            ) : (
+              <button type="button" disabled className="min-h-11 w-full cursor-not-allowed rounded-full bg-ink/[.06] py-2.5 text-sm font-medium text-ink/45">
+                {soldOut ? "Agotado" : needsSize && !chosen ? "Elige una talla" : "Ver producto"}
+              </button>
+            )
+          ) : (
           <button
             type="button"
             disabled={soldOut || (needsSize && !size)}
@@ -166,6 +197,7 @@ function ProductCardBase({ product, priority = false }: { product: Product; prio
               "Agregar al carrito"
             )}
           </button>
+          )}
         </div>
       </div>
     </article>

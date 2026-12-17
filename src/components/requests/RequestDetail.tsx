@@ -7,6 +7,9 @@ import { formatCOP } from "@/lib/format";
 import { useCartStore } from "@/store/cart-store";
 import type { CustomerView } from "@/lib/services/special-requests";
 import type { Product } from "@/types";
+import { isWhatsAppSales } from "@/lib/sales-mode";
+import { buildWhatsAppOrderMessage, whatsappOrderUrl } from "@/lib/whatsapp-order";
+import { BUSINESS } from "@/lib/business";
 
 const PRICE_TEXT: Record<string, string> = {
   ESTIMADO: "Precio estimado · puede cambiar al confirmar",
@@ -52,6 +55,11 @@ export function RequestDetail({ view, statusText, token }: { view: CustomerView;
     router.refresh();
   };
 
+  // Modo WhatsApp: la oferta se compra por chat (sin carrito ni pasarela). El admin la registra desde el panel.
+  const offerChat = view.offer
+    ? whatsappOrderUrl(BUSINESS.whatsapp, buildWhatsAppOrderMessage({ name: view.offer.product.name, reference: view.code, size: null, priceCOP: view.offer.priceCOP }))
+    : null;
+
   const buy = async () => {
     setBusy(true);
     setError(undefined);
@@ -78,7 +86,15 @@ export function RequestDetail({ view, statusText, token }: { view: CustomerView;
             <p className="type-h3 mt-2">{view.offer.product.name}</p>
             <p className="type-price mt-2 text-2xl text-gold-light">{formatCOP(view.offer.priceCOP)}</p>
             <p className="mt-1 text-xs text-ivory/60">Precio final de venta · vence el {fmt(view.offer.expiresAt)}. Paga con el mismo correo de esta solicitud ({view.email}).</p>
-            <button type="button" disabled={busy} onClick={buy} className="btn-shine mt-5 rounded-full bg-gold px-7 py-3 text-sm font-semibold text-ink transition-colors hover:bg-gold-light disabled:opacity-60">Comprar ahora</button>
+            {isWhatsAppSales() ? (
+              offerChat ? (
+                <a href={offerChat} target="_blank" rel="noopener noreferrer" className="btn-shine mt-5 inline-block rounded-full bg-gold px-7 py-3 text-sm font-semibold text-ink transition-colors hover:bg-gold-light">Comprar por WhatsApp</a>
+              ) : (
+                <p className="mt-5 text-sm text-ivory/75">Escríbenos por nuestros canales para completar la compra.</p>
+              )
+            ) : (
+              <button type="button" disabled={busy} onClick={buy} className="btn-shine mt-5 rounded-full bg-gold px-7 py-3 text-sm font-semibold text-ink transition-colors hover:bg-gold-light disabled:opacity-60">Comprar ahora</button>
+            )}
           </section>
         )}
 

@@ -8,7 +8,11 @@ export function allowedImageHosts(): string[] {
   return hosts;
 }
 
+/** Fotos de producto servidas por la propia tienda desde /public/productos (p. ej. /productos/slug/01.webp). */
+export const LOCAL_PRODUCT_IMAGE_RE = /^\/productos\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:webp|jpg|jpeg|png)$/;
+
 export function isAllowedImageUrl(value: string): boolean {
+  if (LOCAL_PRODUCT_IMAGE_RE.test(value)) return true;
   try {
     const u = new URL(value);
     return u.protocol === "https:" && allowedImageHosts().includes(u.hostname);

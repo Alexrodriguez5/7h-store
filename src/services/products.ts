@@ -6,7 +6,7 @@ import { CATALOG_TTL_SECONDS, TAG_CATEGORIES, TAG_PRODUCTS } from "@/lib/cache";
 import type { Category, Gender, Product, ProductInfo } from "@/types";
 
 type Row = {
-  id: string; slug: string; name: string; brand: string; description: string; priceCOP: number; compareAtPriceCOP: number | null; gender: string;
+  id: string; slug: string; sku?: string | null; name: string; brand: string; description: string; priceCOP: number; compareAtPriceCOP: number | null; gender: string;
   isAccessory: boolean; images: string[]; sizes: string[]; stock: number; tags: string[]; featured: boolean; category: { slug: string };
   variants: { id: string; size: string; stock: number }[]; weightGrams?: number | null;
   createdAt?: Date | string; badges?: string[]; videoUrl?: string | null;
@@ -30,7 +30,7 @@ export function mapProduct(p: Row): Product {
   const hasVariants = p.variants.length > 0;
   const sizes = hasVariants ? sortSizes(p.variants.map((v) => v.size)) : p.sizes;
   return {
-    id: p.id, slug: p.slug, name: p.name, brand: p.brand, description: p.description, priceCOP: p.priceCOP,
+    id: p.id, slug: p.slug, sku: p.sku ?? undefined, name: p.name, brand: p.brand, description: p.description, priceCOP: p.priceCOP,
     compareAtPriceCOP: p.compareAtPriceCOP ?? undefined, category: p.category.slug, gender: p.gender.toLowerCase() as Gender,
     isAccessory: p.isAccessory, images: p.images, sizes: sizes.length ? sizes : undefined,
     variants: hasVariants ? sizes.map((s) => { const v = p.variants.find((x) => x.size === s)!; return { id: v.id, size: v.size, stock: v.stock }; }) : undefined,
@@ -41,7 +41,7 @@ export function mapProduct(p: Row): Product {
 
 /** Solo los campos que usa la tienda (sin fechas ni datos internos). */
 const select = {
-  id: true, slug: true, name: true, brand: true, description: true, priceCOP: true, compareAtPriceCOP: true, gender: true, isAccessory: true,
+  id: true, slug: true, sku: true, name: true, brand: true, description: true, priceCOP: true, compareAtPriceCOP: true, gender: true, isAccessory: true,
   images: true, sizes: true, stock: true, tags: true, featured: true, category: { select: { slug: true } }, variants: { select: { id: true, size: true, stock: true } }, weightGrams: true,
   createdAt: true, badges: true, videoUrl: true, model: true, material: true, color: true, origin: true, condition: true, warranty: true, features: true,
 } satisfies Prisma.ProductSelect;

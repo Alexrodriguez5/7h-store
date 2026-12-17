@@ -14,6 +14,7 @@ import { HeroOrb } from "@/components/aura/HeroOrb";
 import { BRAND_STORY } from "@/components/brand/BrandStory";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { getPublicMedia } from "@/lib/services/gallery";
+import { isWhatsAppSales } from "@/lib/sales-mode";
 
 /**
  * Fotografía de campaña (Unsplash License, uso comercial permitido, sin marcas visibles):
@@ -38,7 +39,7 @@ const CATEGORY_EDITORIAL: Record<string, { src: string; alt: string; kicker: str
  * de esa categoría. Así no se muestran marcas ni artículos que la tienda no vende.
  */
 
-const STRIP = ["Originales de EE.UU.", "Precios en COP con impuestos", "Envío a toda Colombia", "Pagos seguros con Wompi", "Seguimiento desde tu cuenta", "Garantía legal"];
+const STRIP = ["Originales de EE.UU.", "Precios en COP con impuestos", "Envío a toda Colombia", isWhatsAppSales() ? "Compra asesorada por WhatsApp" : "Pagos seguros con Wompi", "Seguimiento desde tu cuenta", "Garantía legal"];
 
 /**
  * Cómo trabajamos: SOLO datos ya publicados en el sitio (Términos, Envíos, checkout).
@@ -46,14 +47,18 @@ const STRIP = ["Originales de EE.UU.", "Precios en COP con impuestos", "Envío a
  */
 const STEPS = [
   { n: "01", title: "Lo eliges con el precio final", text: "Productos originales de Estados Unidos con su precio en pesos colombianos, impuestos incluidos. El costo del envío lo ves antes de pagar.", fact: "COP · impuestos incluidos" },
-  { n: "02", title: "Pagas por un canal seguro", text: "Tarjeta o PSE a través de Wompi; 7H STORE no guarda los datos de tu tarjeta. También puedes pagar por transferencia o consignación. Tu pedido se confirma cuando el pago queda aprobado.", fact: "Wompi · tarjeta · PSE" },
+  isWhatsAppSales()
+    ? { n: "02", title: "Compras por WhatsApp", text: "Tocas «Comprar por WhatsApp» y nos llega el producto, la referencia, la talla y el precio. Te confirmamos disponibilidad y la forma de pago por chat; la venta se confirma cuando verificamos el pago.", fact: "WhatsApp · atención directa" }
+    : { n: "02", title: "Pagas por un canal seguro", text: "Tarjeta o PSE a través de Wompi; 7H STORE no guarda los datos de tu tarjeta. También puedes pagar por transferencia o consignación. Tu pedido se confirma cuando el pago queda aprobado.", fact: "Wompi · tarjeta · PSE" },
   { n: "03", title: "Lo sigues hasta tu puerta", text: `Despachamos con transportadora y número de guía, que ves en Mi cuenta. Envío gratis desde ${formatCOP(FREE_SHIPPING_THRESHOLD)}; en compras menores, la tarifa según tu ciudad aparece antes de pagar.`, fact: `Guía · gratis desde ${formatCOP(FREE_SHIPPING_THRESHOLD)}` },
 ];
 
 const BENEFITS = [
   { Icon: TruckIcon, title: "Envío a todo el país", text: "Transportadora con número de guía y seguimiento desde tu cuenta." },
   { Icon: ShieldIcon, title: "Originales de EE.UU.", text: "Productos originales, precios transparentes y garantía legal." },
-  { Icon: CardIcon, title: "Paga como prefieras", text: "Tarjeta, PSE, transferencia o consignación." },
+  isWhatsAppSales()
+    ? { Icon: CardIcon, title: "Compra por WhatsApp", text: "Te confirmamos disponibilidad y la forma de pago directamente por chat." }
+    : { Icon: CardIcon, title: "Paga como prefieras", text: "Tarjeta, PSE, transferencia o consignación." },
 ];
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };

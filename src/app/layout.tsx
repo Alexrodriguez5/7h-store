@@ -3,6 +3,7 @@ import { BUSINESS } from "@/lib/business";
 import { jsonLdScript, siteUrl } from "@/lib/seo";
 import localFont from "next/font/local";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { isOnlineCheckout } from "@/lib/sales-mode";
 import { AuraWidget } from "@/components/aura/AuraWidget";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -100,7 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <PublicOnly>
             <Footer categories={categories} />
-            <CartDrawer />
+            {isOnlineCheckout() && <CartDrawer />}
             <AuraWidget />
           </PublicOnly>
         </CartProvider>

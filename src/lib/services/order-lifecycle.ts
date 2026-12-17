@@ -108,21 +108,22 @@ export async function changeOrderStatus(input: StatusChangeInput, db: PrismaClie
 }
 
 /**
- * Confirmación manual de pago: SOLO transferencia y consignación.
+ * Confirmación manual de pago: transferencia, consignación y ventas coordinadas por WhatsApp.
  * Tarjeta/PSE los confirma exclusivamente el webhook de Wompi.
  */
 export async function confirmManualPayment(orderId: string, db: PrismaClient = prisma) {
   return db.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order) throw new LifecycleError("NOT_FOUND", "Pedido no encontrado.");
-    if (order.paymentMethod !== "BANK_TRANSFER" && order.paymentMethod !== "CASH_DEPOSIT") {
+    if (order.paymentMethod !== "BANK_TRANSFER" && order.paymentMethod !== "CASH_DEPOSIT" && order.paymentMethod !== "WHATSAPP") {
       throw new LifecycleError("NOT_MANUAL", "Los pagos con tarjeta o PSE solo los confirma Wompi.");
     }
     const ok = await claimTransition(tx, order.id, "PENDING_PAYMENT", { status: "PAID" });
     if (!ok) throw new LifecycleError("INVALID_TRANSITION", "Solo se pueden confirmar pedidos pendientes de pago.");
-    const manual = await tx.payment.findFirst({ where: { orderId: order.id, provider: "manual" }, orderBy: { createdAt: "desc" } });
+    const provider = order.paymentMethod === "WHATSAPP" ? "whatsapp" : "manual";
+    const manual = await tx.payment.findFirst({ where: { orderId: order.id, provider }, orderBy: { createdAt: "desc" } });
     if (manual) await tx.payment.update({ where: { id: manual.id }, data: { status: "APPROVED" } });
-    else await tx.payment.create({ data: { orderId: order.id, provider: "manual", status: "APPROVED", amountCOP: order.totalCOP } });
+    else await tx.payment.create({ data: { orderId: order.id, provider, status: "APPROVED", amountCOP: order.totalCOP } });
     return tx.order.findUniqueOrThrow({ where: { id: order.id } });
   }, TX);
 }

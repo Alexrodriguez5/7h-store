@@ -29,7 +29,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 export const PAYMENT_STATUS_LABEL = { PENDING: "Pendiente", APPROVED: "Aprobado", REJECTED: "Rechazado", FAILED: "Fallido" } as const;
-export const PAYMENT_METHOD_LABEL = { CARD: "Tarjeta", PSE: "PSE", BANK_TRANSFER: "Transferencia", CASH_DEPOSIT: "Consignación" } as const;
+export const PAYMENT_METHOD_LABEL = { CARD: "Tarjeta", PSE: "PSE", BANK_TRANSFER: "Transferencia", CASH_DEPOSIT: "Consignación", WHATSAPP: "Acordado por WhatsApp" } as const;
 
 /** Estados que cuentan como venta confirmada. */
 export const REVENUE_STATUSES: OrderStatus[] = ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"];

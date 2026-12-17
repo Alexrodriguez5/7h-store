@@ -4,6 +4,7 @@ import { requireAdminPage } from "@/lib/admin/guard";
 import { listProductsAdmin } from "@/lib/services/admin-queries";
 import { sortSizes } from "@/lib/sizes";
 import { formatCOP } from "@/lib/format";
+import { stockStatus } from "@/lib/badges";
 import { ProductRowActions } from "@/components/admin/ProductRowActions";
 import { Badge, EmptyRow, PageHeader, btnPrimary, tdCls, thCls } from "@/components/admin/ui";
 
@@ -38,7 +39,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     <div className="flex items-center gap-3">
                       <div className="relative h-14 w-11 shrink-0 overflow-hidden bg-ivory-200">{p.images[0] && <Image src={p.images[0]} alt="" fill sizes="44px" className="object-cover" />}</div>
                       <div>
-                        <p className="font-semibold">{p.name}</p><p className="text-[11px] text-ink-soft">{p.brand}{p.featured && " · Destacado"}</p>
+                        <p className="font-semibold">{p.name}</p><p className="text-[11px] text-ink-soft">{p.brand}{p.sku && ` · ${p.sku}`}{p.featured && " · Destacado"}</p>
                         {p.issues.length > 0 && (
                           <ul className="mt-1 max-w-sm space-y-0.5">
                             {p.issues.map((i) => <li key={i.text} className={`text-[11px] leading-4 ${i.level === "alta" ? "text-error" : "text-warning"}`}>⚠ {i.text}</li>)}
@@ -50,11 +51,17 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                   <td className={tdCls}>{p.category.label}</td>
                   <td className={tdCls}>{formatCOP(p.priceCOP)}</td>
                   <td className={tdCls}>
-                    {p.totalStock === 0 ? <Badge tone="error">Agotado</Badge> : <span className="font-semibold">{p.totalStock}</span>}
+                    {(() => {
+                      const st = stockStatus(p.totalStock);
+                      return st === "AGOTADO" ? <Badge tone="error">Agotado</Badge>
+                        : st === "ULTIMA_UNIDAD" ? <><span className="font-semibold">1</span> <Badge tone="warning">Última unidad</Badge></>
+                        : <><span className="font-semibold">{p.totalStock}</span> <Badge tone="success">Disponible</Badge></>;
+                    })()}
                     {p.variants.length > 0 && <p className="mt-1 text-[11px] text-ink-soft">{p.variants.length} tallas{soldSizes.length > 0 && ` · agotadas: ${soldSizes.join(", ")}`}</p>}
                   </td>
                   <td className={tdCls}><Badge tone={p.active ? "success" : "neutral"}>{p.active ? "Activo" : "Inactivo"}</Badge></td>
-                  <td className={tdCls}><ProductRowActions id={p.id} slug={p.slug} name={p.name} active={p.active} /></td>
+                  <td className={tdCls}><ProductRowActions id={p.id} slug={p.slug} name={p.name} active={p.active} />
+                    {p.totalStock > 0 && <Link href={`/admin/pedidos/venta-whatsapp?producto=${p.id}`} className="mt-2 block text-[11px] font-semibold text-gold-deep underline">Registrar venta</Link>}</td>
                 </tr>
               );
             })}

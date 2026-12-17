@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { selectCount, selectSubtotal, useCartStore } from "@/store/cart-store";
+import { isOnlineCheckout } from "@/lib/sales-mode";
 import { amountToFreeShipping, FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 import { formatCOP } from "@/lib/format";
 import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/Icons";
@@ -26,6 +27,8 @@ export function Header({ categories }: { categories: Category[] }) {
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [mobile, setMobile] = useState(false);
   const open = useCartStore((s) => s.setOpen);
+  // En modo WhatsApp no hay carrito: cada producto se compra desde su propio botón.
+  const online = isOnlineCheckout();
   const count = useCartStore(selectCount);
   const subtotal = useCartStore(selectSubtotal);
   // El carrito vive en el navegador: el aviso personalizado solo se muestra después de montar (evita diferencias con el HTML del servidor).
@@ -63,7 +66,7 @@ export function Header({ categories }: { categories: Category[] }) {
   return (
     <>
       <div className="bg-gold px-4 py-2 text-center text-[10px] font-semibold tracking-wide text-ink sm:text-xs">
-        {mounted && subtotal > 0 ? (
+        {online && mounted && subtotal > 0 ? (
           missing > 0 ? (
             <span>Te faltan <strong>{formatCOP(missing)}</strong> para tu envío gratis · Agrega algo más y ahorra el envío</span>
           ) : (
@@ -147,7 +150,7 @@ export function Header({ categories }: { categories: Category[] }) {
             Mi cuenta
           </Link>
 
-          <button
+          {online && <button
             onClick={() => open(true)}
             className="relative ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 py-2 pl-3 pr-2 text-xs font-medium transition-colors hover:border-gold/70 hover:text-gold-light sm:ml-0"
             aria-label={`Carrito: ${count} productos`}
@@ -162,7 +165,7 @@ export function Header({ categories }: { categories: Category[] }) {
             >
               {count}
             </span>
-          </button>
+          </button>}
         </div>
       </header>
 

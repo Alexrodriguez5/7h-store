@@ -6,9 +6,9 @@ import { adminFetch } from "./api";
 import { btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from "./ui";
 import { EnviaLabelPanel } from "./EnviaLabelPanel";
 
-interface Props { orderId: string; status: OrderStatus; isManualPayment: boolean; enviaEnabled?: boolean; carrier?: string | null; trackingNumber?: string | null }
+interface Props { orderId: string; status: OrderStatus; isManualPayment: boolean; isWhatsApp?: boolean; enviaEnabled?: boolean; carrier?: string | null; trackingNumber?: string | null }
 
-export function OrderActions({ orderId, status, isManualPayment, enviaEnabled = false, carrier: savedCarrier, trackingNumber: savedTracking }: Props) {
+export function OrderActions({ orderId, status, isManualPayment, isWhatsApp = false, enviaEnabled = false, carrier: savedCarrier, trackingNumber: savedTracking }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string }>();
@@ -30,7 +30,7 @@ export function OrderActions({ orderId, status, isManualPayment, enviaEnabled = 
   const cancelBtn = (
     <button type="button" disabled={busy} className={btnDanger}
       onClick={() => run({ action: "status", status: "CANCELLED", restock: status === "PENDING_PAYMENT" ? true : restock },
-        status === "PENDING_PAYMENT" ? "¿Cancelar este pedido? Las unidades reservadas volverán al inventario." : `¿Cancelar este pedido ya pagado? ${restock ? "Las unidades volverán al inventario." : "El inventario NO se modificará."} El reembolso se gestiona aparte en Wompi/banco.`)}>
+        status === "PENDING_PAYMENT" ? isWhatsApp ? "¿Liberar esta reserva? La unidad vuelve a quedar disponible en la tienda." : "¿Cancelar este pedido? Las unidades reservadas volverán al inventario." : `¿Cancelar este pedido ya pagado? ${restock ? "Las unidades volverán al inventario." : "El inventario NO se modificará."} El reembolso se gestiona aparte en Wompi/banco.`)}>
       Cancelar pedido
     </button>
   );
@@ -45,8 +45,10 @@ export function OrderActions({ orderId, status, isManualPayment, enviaEnabled = 
         <>
           {isManualPayment ? (
             <button type="button" disabled={busy} className={btnPrimary}
-              onClick={() => run({ action: "confirm_manual_payment" }, "¿Confirmaste que el dinero ya está en la cuenta? Esto marcará el pago como aprobado y el pedido como pagado.")}>
-              Confirmar pago manual
+              onClick={() => run({ action: "confirm_manual_payment" }, isWhatsApp
+                ? "¿Recibiste el pago acordado por WhatsApp? La venta quedará confirmada y la unidad, vendida (no vuelve al inventario)."
+                : "¿Confirmaste que el dinero ya está en la cuenta? Esto marcará el pago como aprobado y el pedido como pagado.")}>
+              {isWhatsApp ? "Confirmar venta (pago recibido)" : "Confirmar pago manual"}
             </button>
           ) : (
             <p className="text-xs leading-5 text-ink-soft">El pago con tarjeta/PSE lo confirma Wompi automáticamente por webhook. No se puede marcar manualmente.</p>

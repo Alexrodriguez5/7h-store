@@ -28,17 +28,19 @@ async function assertUnique(db: PrismaClient | Prisma.TransactionClient, input: 
   const rows = await db.product.findMany({
     where: {
       ...(excludeId ? { id: { not: excludeId } } : {}),
-      OR: [{ slug }, { name: { equals: input.name, mode: "insensitive" }, brand: { equals: input.brand, mode: "insensitive" } }],
+      OR: [{ slug }, { name: { equals: input.name, mode: "insensitive" }, brand: { equals: input.brand, mode: "insensitive" } }, ...(input.sku ? [{ sku: input.sku }] : [])],
     },
-    select: { slug: true },
-    take: 2,
+    select: { slug: true, sku: true },
+    take: 3,
   });
   if (rows.some((r) => r.slug === slug)) throw new ProductError(409, "Ya existe un producto con ese slug.");
+  if (input.sku && rows.some((r) => r.sku === input.sku)) throw new ProductError(409, `Ya existe un producto con el SKU ${input.sku}.`);
   if (rows.length > 0) throw new ProductError(409, "Ya existe un producto con el mismo nombre y marca.");
 }
 
 const baseData = (input: ProductInput) => ({
   name: input.name,
+  sku: input.sku ?? null,
   brand: input.brand,
   description: input.description,
   priceCOP: input.priceCOP,

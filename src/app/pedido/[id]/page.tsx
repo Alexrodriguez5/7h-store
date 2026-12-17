@@ -5,6 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { formatCOP } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { WompiGateway } from "@/lib/payments/wompi";
+import { isWhatsAppSales } from "@/lib/sales-mode";
+import { whatsappOrderUrl } from "@/lib/whatsapp-order";
+import { BUSINESS } from "@/lib/business";
 import { ProofUploader } from "@/components/orders/ProofUploader";
 import { ORDER_STATUS_LABEL } from "@/lib/order-status";
 import { headers } from "next/headers";
@@ -55,12 +58,14 @@ export default async function OrderPage({
   }
 
   const manual = order.paymentMethod === "BANK_TRANSFER" || order.paymentMethod === "CASH_DEPOSIT";
+  // Venta acordada por WhatsApp (o tienda en modo WhatsApp): el pago se coordina por chat, nunca por la pasarela.
+  const viaWhatsApp = order.paymentMethod === "WHATSAPP" || (!manual && isWhatsAppSales());
   // Solo se puede pagar un pedido pendiente y vigente: evita cobros dobles sobre pedidos pagados, vencidos o cancelados.
   const payable = order.status === "PENDING_PAYMENT" && order.expiresAt > new Date();
   // Wompi devuelve al cliente con ?id=<transacción>. El pago lo confirma SOLO el webhook firmado.
-  const returnedFromGateway = !manual && !!sp.id && order.status === "PENDING_PAYMENT";
+  const returnedFromGateway = !manual && !viaWhatsApp && !!sp.id && order.status === "PENDING_PAYMENT";
   const gatewayUrl =
-    !manual && payable
+    !manual && !viaWhatsApp && payable
       ? (
           await new WompiGateway().createCheckout({
             id: order.id,
@@ -71,6 +76,7 @@ export default async function OrderPage({
           })
         ).redirectUrl
       : null;
+  const payChatUrl = viaWhatsApp ? whatsappOrderUrl(BUSINESS.whatsapp, `Hola, quiero completar el pago de mi pedido ${order.publicCode} de 7H STORE.`) : null;
   const bank = {
     name: process.env.BANK_NAME,
     account: process.env.BANK_ACCOUNT,
@@ -117,6 +123,20 @@ export default async function OrderPage({
           )}
           <p className="mt-4 text-xs text-ink-soft">Referencia: <strong>{order.publicCode}</strong> · Paga antes de: <strong>{deadline}</strong>.</p>
           <ProofUploader orderId={order.publicCode} />
+        </section>
+      )}
+
+      {viaWhatsApp && payable && (
+        <section className="mt-10 rounded-2xl border border-gold/40 bg-gold/5 p-6">
+          <h2 className="font-display text-3xl">Coordina tu pago por WhatsApp</h2>
+          <p className="mt-2 text-sm leading-6">
+            Tu unidad está apartada hasta el <strong>{deadline}</strong>. Escríbenos con tu número de pedido y te explicamos cómo completar el pago. Total: <strong>{formatCOP(order.totalCOP)}</strong>.
+          </p>
+          {payChatUrl && (
+            <a href={payChatUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block rounded-full bg-ink px-6 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-gold hover:text-ink">
+              Escribir por WhatsApp
+            </a>
+          )}
         </section>
       )}
 
