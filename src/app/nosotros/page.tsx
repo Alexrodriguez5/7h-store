@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/nosotros" },
 };
 
+/** Roles del equipo (sin nombres: se agregan cuando el dueño los confirme). */
+const TEAM = [
+  { role: "Dirección ejecutiva", initials: "DE", text: "Elige cada producto que llega a la tienda, define los precios y atiende personalmente cada compra por WhatsApp." },
+  { role: "Programación", initials: "PR", text: "Construye y cuida la tienda: que cargue rápido, que el inventario sea exacto y que tus datos estén protegidos." },
+  { role: "Diseño visual", initials: "DV", text: "Cuida la imagen de 7H STORE: las fotos, las fichas de producto y cada publicación en redes." },
+] as const;
+
 export default function AboutPage() {
   return (
     <main id="contenido">
@@ -48,6 +55,20 @@ export default function AboutPage() {
             </Reveal>
           ))}
         </div>
+
+        <section aria-labelledby="equipo" className="mt-14">
+          <p className="text-center text-[10px] font-semibold uppercase tracking-[.3em] text-gold">El equipo</p>
+          <h2 id="equipo" className="mt-3 text-center font-display text-4xl">Quienes hacen 7H STORE</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {TEAM.map(({ role, initials, text }, i) => (
+              <Reveal key={role} delay={i * 100} className="surface surface-hover rounded-[24px] p-7">
+                <span aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-ink font-display text-xl text-gold-light">{initials}</span>
+                <h3 className="mt-5 font-display text-2xl">{role}</h3>
+                <p className="mt-2 text-sm leading-6 text-ink-soft">{text}</p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Button href="/catalogo" variant="gold">Explorar la tienda</Button>
